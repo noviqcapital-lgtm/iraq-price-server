@@ -3,6 +3,7 @@
 // - إذا آخر منشور سعر بالقناة أقدم من 3 ساعات (بوقت الدوام) → تنبيه، ويتكرر كل 3 ساعات لحد ما يرجع
 // - لما يرجع المصدر ينشر → تنبيه "رجع"
 // القناة السرية بمتغيّر البيئة NTFY_TOPIC (GitHub Secret) — بدونها ما يسوي شي
+const { readSell } = require('./rate');
 const CHANNEL = 'Kukh_alomlat';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)';
 const STALE_MIN = 180;          // 3 ساعات بدون منشور سعر = متوقف
@@ -17,7 +18,7 @@ async function lastPricePostTime() {
   let latest = 0;
   for (const part of html.split(`data-post="${CHANNEL}/`).slice(1)) {
     const tm = part.match(/<time datetime="([^"]+)"/);
-    if (!tm || !/البيع[^\d]{0,40}[\d,]{5,9}/.test(part)) continue;
+    if (!tm || !readSell(part)) continue;
     latest = Math.max(latest, Date.parse(tm[1]));
   }
   return latest || null;

@@ -12,6 +12,7 @@ concurrency:
 
 permissions:
   contents: write             # للسماح برفع ملف prices.json إلى المستودع (لخدمة الـ CDN)
+  actions: write              # حتى الدورة تشغّل اللي بعدها بنفسها
 
 jobs:
   scrape:
@@ -59,3 +60,14 @@ jobs:
             fi
           done
           echo "انتهت الحلقة — شبكة الأمان راح تعيد التشغيل"
+      # الدورة تشغّل اللي بعدها مباشرة (ما ننتظر جدولة GitHub لأنها تتأخر لحد ساعتين)
+      # تنتظر بالطابور وتبدي أول ما تخلص هاي. إذا الدورة فشلت أو انلغت ما تشتغل، والجدولة تبقى احتياط
+      - name: Start next run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in 1 2 3; do
+            gh workflow run scrape.yml --ref main -R "$GITHUB_REPOSITORY" && exit 0
+            sleep 15
+          done
+          echo "ما اشتغلت الدورة الجاية — الجدولة احتياط"

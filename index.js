@@ -3,6 +3,7 @@
 const admin = require('firebase-admin');
 const fs = require('fs');
 const { updateHistory } = require('./history');
+const { readSell, readBuy } = require('./rate');
 
 // رقم أحدث إصدار منشور من التطبيق (build number) — يُستخدم لتنبيه "يوجد تحديث"
 // عند إطلاق نسخة جديدة: ارفع هذا الرقم ليطابق build الجديد
@@ -35,10 +36,7 @@ async function getDollar() {
   const html = await fetchText('https://t.me/s/Kukh_alomlat');
   const idx = html.lastIndexOf('🇺🇸');
   const seg = idx >= 0 ? html.slice(idx, idx + 400) : html;
-  const s = seg.match(/البيع[^\d]{0,40}([\d,]{5,9})/);
-  // يقبل صيغ الشراء المختلفة من المصدر: "الشراء" / "لشراء" / "شراء"
-  const b = seg.match(/(?:ال|ل)?شراء[^\d]{0,40}([\d,]{5,9})/);
-  return { sell: s ? s[1].replace(/,/g, '') : null, buy: b ? b[1].replace(/,/g, '') : null };
+  return { sell: readSell(seg), buy: readBuy(seg) };
 }
 
 // 🥇🥈 الذهب/الفضة (أونصة بالدولار) من gold-api
